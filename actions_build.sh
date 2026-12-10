@@ -59,7 +59,7 @@ then
   versionname_t1=${outmeta_un#*$str_keyword_3}
   versionname_t2=${versionname_t1%%\"*}
   versionname="app-"$versionname_t2"-release.apk"
-  cp OpenEUICC/app-unpriv/build/outputs/apk/release/app-unpriv-release.apk output/$versionname
+  cp OpenEUICC/app-unpriv/build/outputs/apk/release/app-unpriv-*-release.apk output/$versionname
   cp -R OpenEUICC_for_Magisk/magisk-module/META-INF module_magisk_output
   cp -R OpenEUICC_for_Magisk/magisk-module/system module_magisk_output
   cp OpenEUICC_for_Magisk/magisk-module/customize.sh module_magisk_output
