@@ -94,11 +94,18 @@ EOF
   versionname_t1=${outmeta_un#*$str_keyword_3}
   versionname_t2=${versionname_t1%%\"*}
   versionname="app-"$versionname_t2"-release.apk"
-  echo "=== APKs in app-unpriv release dir ==="
+  echo "=== APK dir listing ==="
   ls -la OpenEUICC/app-unpriv/build/outputs/apk/release/
-  unpriv_apk=$(ls OpenEUICC/app-unpriv/build/outputs/apk/release/app-unpriv*-release.apk 2>/dev/null | head -n 1)
-  echo "Using unpriv APK: $unpriv_apk"
-  cp "$unpriv_apk" output/$versionname
+  echo "=== output-metadata.json (unpriv) ==="
+  cat OpenEUICC/app-unpriv/build/outputs/apk/release/output-metadata.json
+  unpriv_apk=$(grep -o '"outputFile"[[:space:]]*:[[:space:]]*"[^"]*\.apk"' OpenEUICC/app-unpriv/build/outputs/apk/release/output-metadata.json | head -n 1 | sed 's/.*"outputFile"[[:space:]]*:[[:space:]]*"\([^"]*\.apk\)".*/\1/')
+  echo "Extracted unpriv APK from metadata: $unpriv_apk"
+  if [ -z "$unpriv_apk" ] || [ ! -f "OpenEUICC/app-unpriv/build/outputs/apk/release/$unpriv_apk" ]; then
+    unpriv_apk=$(find OpenEUICC/app-unpriv/build/outputs/apk/release/ -name '*.apk' -type f | head -n 1)
+    echo "Fallback find result: $unpriv_apk"
+  fi
+  [ -z "$unpriv_apk" ] && { echo "ERROR: cannot find unpriv APK"; exit 1; }
+  cp "OpenEUICC/app-unpriv/build/outputs/apk/release/$unpriv_apk" output/$versionname
   cp -R OpenEUICC_for_Magisk/magisk-module/META-INF module_magisk_output
   cp -R OpenEUICC_for_Magisk/magisk-module/system module_magisk_output
   cp OpenEUICC_for_Magisk/magisk-module/customize.sh module_magisk_output
