@@ -1,0 +1,6 @@
+*.jks
+mysercetfile
+flag_change
+output/
+module_magisk_output/
+.temp/
