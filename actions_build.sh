@@ -28,6 +28,10 @@ then
   git remote set-url origin https://x-access-token:$repo_openeuicc_github_token_t@github.com/xiaoleigea/OpenEUICC_for_Magisk.git
   git push origin main
   cd ../OpenEUICC
+  mkdir -p ~/.android
+  if [ ! -f ~/.android/debug.keystore ]; then
+    keytool -genkeypair -v -keystore ~/.android/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+  fi
   echo "$key_file_openeuicc_base" | base64 -d > openeuicc.jks
   echo "$key_file_keystore_properties_half_base" | base64 -d > keystore.properties
   nowpath=`pwd`
