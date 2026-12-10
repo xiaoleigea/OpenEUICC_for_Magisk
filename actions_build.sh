@@ -37,8 +37,43 @@ then
   nowpath=`pwd`
   echo "storeFile=""$nowpath""/openeuicc.jks" >> keystore.properties
   git submodule update --init
-  ./gradlew :app:assembleRelease
-  ./gradlew :app-unpriv:assembleRelease
+  # 配置 Gradle init script：添加阿里云镜像源 + HTTP 重试
+  cat > ~/init.gradle <<'EOF'
+allprojects {
+    buildscript {
+        repositories {
+            maven { url 'https://maven.aliyun.com/repository/public' }
+            maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+            mavenCentral()
+            google()
+            gradlePluginPortal()
+        }
+    }
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        mavenCentral()
+        google()
+    }
+}
+EOF
+  export GRADLE_OPTS="-Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000"
+  retry_gradle() {
+    local max=$1; shift
+    local attempt=1
+    while [ $attempt -le $max ]; do
+      echo "Gradle attempt $attempt/$max: $*"
+      if ./gradlew -I ~/init.gradle "$@"; then
+        return 0
+      fi
+      echo "FAILED. Waiting 30s before retry..."
+      sleep 30
+      attempt=$((attempt+1))
+    done
+    echo "Gradle build failed after $max attempts"
+    return 1
+  }
+  retry_gradle 3 :app:assembleRelease
+  retry_gradle 3 :app-unpriv:assembleRelease
   cd ..
   mkdir module_magisk_output
   mkdir output
